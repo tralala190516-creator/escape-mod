@@ -71,13 +71,6 @@ public class EscapeScreen extends Screen {
         }
     }
 
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(g, mouseX, mouseY, delta);
-        int cx = width / 2;
-        switch (view) {
-            case PICK -> {
-                g.centeredText(font, "ESCAPE MOD", cx, 12, 0xFFFFD700);
                 g.centeredText(font, "Vyber hru, potom nastav a startuj", cx, height - 40, 0xFFAAAAAA);
             }
             case SETUP -> {
@@ -103,12 +96,15 @@ public class EscapeScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int key, int scancode, int modifiers) {
-        if (view == View.ROUND && key == 79) { // O
-            view = View.PICK;
-            rebuildWidgets();
-            return true;
-        }
+public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+    if (view == View.ROUND && event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_O) {
+        view = View.PICK;
+        rebuildWidgets();
+        return true;
+    }
+    return super.keyPressed(event);
+}
+
         return super.keyPressed(key, scancode, modifiers);
     }
 }
