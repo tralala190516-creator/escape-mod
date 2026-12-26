@@ -6,7 +6,6 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-/** Jedna obrazovka: vyber, nastavenie a cela obrazovka s hrou. */
 public class EscapeScreen extends Screen {
     private enum View { PICK, SETUP, ROUND }
     private View view = View.PICK;
@@ -24,13 +23,11 @@ public class EscapeScreen extends Screen {
             for (int i = 0; i < Round.MODES.length; i++) {
                 final int index = i;
                 String label = (i == Round.modeIndex ? "> " : "") + Round.MODES[i];
-                int w = 150;
-                button(label, cx - 158 + (i % 2) * 162, 30 + (i / 2) * 24, w,
+                button(label, cx - 158 + (i % 2) * 162, 30 + (i / 2) * 24, 150,
                         () -> { Round.modeIndex = index; view = View.SETUP; rebuildWidgets(); });
             }
             return;
         }
-        // SETUP
         field(cx, 40, Round.prize, v -> Round.prize = v);
         field(cx, 64, Round.channel, v -> Round.channel = v);
         button("Cas: " + Round.duration + "s", cx - 158, 92, 103, () -> {
@@ -66,45 +63,34 @@ public class EscapeScreen extends Screen {
     @Override
     public void tick() {
         Round.tick();
-        if (view == View.ROUND && Round.finished) {
-            // kolo skoncilo, nechame obrazovku s vysledkom
-        }
     }
 
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+        super.extractRenderState(g, mouseX, mouseY, delta);
+        int cx = width / 2;
+        switch (view) {
+            case PICK -> {
+                g.centeredText(font, "ESCAPE MOD", cx, 12, 0xFFFFD700);
                 g.centeredText(font, "Vyber hru, potom nastav a startuj", cx, height - 40, 0xFFAAAAAA);
             }
             case SETUP -> {
                 g.centeredText(font, Round.mode().toUpperCase(), cx, 12, 0xFFFFD700);
                 g.text(font, "Prize", cx - 158, 44, 0xFFFFFFFF);
                 g.text(font, "Twitch kanal", cx - 158, 68, 0xFFFFFFFF);
-                g.centeredText(font, Round.source == Round.Source.TWITCH ? Round.status : "Chat: rucne (napr. test hrac)", cx, 152, 0xFFAAAAAA);
-                g.centeredText(font, "Hraci sa hlasia cez !join", cx, 168, 0xFFAAAAAA);
+                g.centeredText(font, "Hraci sa hlasia cez !join", cx, 152, 0xFFAAAAAA);
             }
             case ROUND -> {
+                g.fill(0, 0, width, height, 0xCC101018);
                 if (Round.live) {
-                    g.fill(0, 0, width, height, 0xCC101018);
                     g.centeredText(font, "Prize: " + Round.prize, cx, 44, 0xFFFFFFFF);
                     g.centeredText(font, Round.secondsLeft() + "s   " + Round.players.size() + " hracov", cx, height - 30, 0xFFFFFFFF);
                 } else {
-                    g.fill(0, 0, width, height, 0xCC101018);
                     g.centeredText(font, "KOLO SKONCILO", cx, 44, 0xFFFFD700);
                 }
                 Hunt.render(g, font, width, height, Round.progress());
                 Confetti.banner(g, font, Round.winner, width, height);
             }
         }
-    }
-
-    @Override
-public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
-    if (view == View.ROUND && event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_O) {
-        view = View.PICK;
-        rebuildWidgets();
-        return true;
-    }
-    return super.keyPressed(event);
-}
-
-        return super.keyPressed(key, scancode, modifiers);
     }
 }
